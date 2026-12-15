@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紅帝王蟹分選線 · MuJoCo</title><link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./index-4foWtzmL.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-d_W57lVN.css">
+</head>
+<body>
+<header class="mast"><div class="mast-inner"><div class="identity"><i class="belt-mark" aria-hidden="true"></i><span>船上分選實驗室</span></div><div class="engine"><i></i><span>MuJoCo</span><span id="engine-state">啟動中</span></div></div></header>
+<main>
+<div class="title-row"><div><h1>紅帝王蟹分選線</h1><p>等候區 · 兩站量測 · 三臂協作</p></div><div class="metrics"><div><small>已完成</small><b id="total-done">00</b></div><div><small>待覆核</small><b><span id="slot-count">0</span><em>/1</em></b></div></div></div>
+<section class="desk" aria-label="流水線操作">
+  <div class="stage">
+    <div class="stage-bar"><h2>工位全景</h2><label class="view-picker">視角 <select id="view"><option value="overview">全線</option><option value="wrist1">1 號腕鏡</option><option value="wrist2">2 號腕鏡</option><option value="wrist3">3 號覆核腕鏡</option><option value="fork">1 號 SO-101</option><option value="optical">拍攝窗</option><option value="frame">鏡頭門架</option></select></label></div>
+    <div class="viewport"><canvas id="world" aria-label="MuJoCo 工位三維視圖，可拖動旋轉及用滾輪縮放"></canvas><span class="stamp" id="sim-clock">T + 000.0 s</span><span class="loading" id="loading">正在編譯 MuJoCo 場景…</span></div>
+    <div class="stage-foot"><span class="status-lamp" id="phase-label" role="status">準備中</span><span id="case-label">未有個案</span></div>
+  </div>
+  <aside class="controls">
+    <nav class="mode" aria-label="操作模式"><button id="line-tab" aria-pressed="true">流水線</button><button id="auto-tab" aria-pressed="false">全自動</button><button id="manual-tab" aria-pressed="false">手動示範</button></nav>
+    <div id="automatic">
+      <h2>運行設定</h2>
+      <label class="field">送入樣本<select id="specimen"><option value="rkc-m-175">紅帝王蟹 · 雄 · 175 mm</option><option value="rkc-f-175">紅帝王蟹 · 雌 · 175 mm</option><option value="rkc-m-150">紅帝王蟹 · 雄 · 150 mm</option><option value="rkc-f-150">紅帝王蟹 · 雌 · 150 mm</option><option value="snow-m-175">雪蟹 · 雄 · 175 mm</option><option value="snow-f-175">雪蟹 · 雌 · 175 mm</option></select></label>
+      
+      <div class="two"><label class="field">U 形模具開口（mm）<input id="threshold" type="number" min="1" max="400" step=".1" value="170"></label><label class="field">取像組數<select id="frames"><option>5</option><option>7</option><option>10</option></select></label></div>
+      <label class="field">播放速度<select id="speed"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="5">5×</option></select></label>
+      <p class="note">全自動模式隨機送入不同蟹；判斷後即刻交背景處理（臂②／主帶各自運行），下一隻立即上位，夾蟹間隔約 4 秒。</p>
+      <button class="primary" id="start" disabled><span aria-hidden="true">▶</span> 機械臂① 由等候區取蟹</button>
+      <div class="review-panel" id="review-action">
+        <div class="review-head"><strong>人工覆核</strong><span id="review-timer" class="review-timer">未有個案</span></div>
+        <p id="review-case" class="review-case"></p>
+        <div class="review-choice"><button id="decline" disabled>✕ 不通過</button><button id="approve" disabled>✓ 通過</button></div>
+      </div>
+      <button class="secondary" id="pause" disabled>暫停流水線</button>
+      <p class="note">模具開口 170 mm（法定 165 mm 加 5 mm 保守值）。第一站量實物尺寸，第二站拍雄雌同腳節點。</p>
+    </div>
+    <div id="manual" hidden><h2>機械臂示範</h2><label class="field">示範工位<select id="demo-arm"><option value="0">1 號 · 手動翻蟹</option><option value="1">2 號 · 已分流細蟹搬運</option></select></label><div class="actions"><button id="grasp" class="secondary">夾實並附著</button><button id="letgo" class="secondary">放開</button></div><div id="sliders"></div><button class="primary" id="record">開始錄製關節示範</button><button class="secondary" id="episode-export" disabled>下載示範 JSON</button><p class="note">虛擬致動器按目標值移動；每段示範記錄模擬時間、指令同實際關節位置。</p></div>
+    <p class="message" id="message" role="status"></p>
+  </aside>
+</section>
+<section class="evidence">
+  <div class="section-title"><h2>三鏡頭證據</h2><span id="capture-label">等候個案進入拍攝窗</span></div>
+  <div class="cameras">
+    <figure><button class="shot" data-camera="gauge" aria-label="放大第一站鏡頭①影像"><img id="img-gauge" alt="第一站鏡頭①尺寸影像"><span>①尺寸</span></button><figcaption><strong>① 尺寸 · 第一站</strong><small>U 形模具 170 mm</small></figcaption></figure>
+    <figure><button class="shot" data-camera="top" aria-label="放大第二站鏡頭②影像"><img id="img-top" alt="第二站鏡頭②腹甲影像"><span>②雄雌</span></button><figcaption><strong>② 雄雌 · 第二站</strong><small>正上方 · 腹甲瓣</small></figcaption></figure>
+    <figure><button class="shot" data-camera="bottom" aria-label="放大第二站鏡頭③影像"><img id="img-bottom" alt="第二站鏡頭③透射剪影"><span>③腳節點</span></button><figcaption><strong>③ 腳節點 · 第二站</strong><small>正下方 · 穿透明帶</small></figcaption></figure>
+  </div>
+</section>
+<div class="lower">
+ <section><div class="section-title"><h2>個案記錄</h2><span id="log-count">0 宗</span></div><div id="records"><p class="note">取像完成後，在此查看判定及匯出證據。</p></div></section>
+</div>
+<div class="doc"><a id="plan-link" target="_blank" rel="noreferrer">工位配置圖 ↗</a><span>示範帶速 0.22 m/s · 模型輔助輪廓量度</span></div>
+</main>
+<dialog id="zoom"><header><strong id="zoom-name"></strong><button id="close-zoom" aria-label="關閉影像">關閉 ×</button></header><img id="zoom-image" alt=""></dialog>
+</body></html>
